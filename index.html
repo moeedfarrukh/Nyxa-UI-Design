@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partner Intel Brain</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <div id="landing" class="landing-container">
+    <div class="landing-left">
+      <h2 id="user-greeting" class="greeting-text">Hey Partner,</h2>
+      <h1 class="main-title">Talk to <span>Nyxa.</span></h1>
+      <p class="author-tag author-tag-landing">By Moueed Farrukh <i class="fa-solid fa-user-astronaut"></i></p>
+      <p class="subtitle">Your intelligent network assistant. Instantly uncover cancellation reasons, rescue order leaderboards, and deep operational insights.</p>
+      <button class="btn-explore" onclick="activateSearch()">Initialize Nyxa <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="landing-right">
+      <div class="orb-container">
+        <div class="glowing-orb">
+          <i class="fa-solid fa-brain bot-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="search-view">
+    
+    <div class="chat-header">
+      <div class="header-left">
+        <div class="small-avatar">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <h3 class="top-title">Nyxa AI</h3>
+      </div>
+      <button class="export-btn" onclick="doExport()"><i class="fa-solid fa-download"></i> Export CSV</button>
+    </div>
+
+    <div class="chat-content" id="chat-content">
+      
+      <div class="gemini-greeting" id="gemini-greeting">
+        
+        <div class="glowing-orb-chat">
+          <i class="fa-solid fa-brain bot-icon-chat"></i>
+        </div>
+
+        <h1 class="gradient-h1">Nyxa AI Partner</h1>
+        <p class="author-tag author-tag-chat">By Moueed Farrukh <i class="fa-solid fa-user-astronaut"></i></p>
+        <p class="greeting-desc">Chat with Nyxa to learn about partner performance, uncover cancellation reasons, and discover deep network insights.</p>
+      </div>
+
+      <div id="loading" style="display:none;">
+        <div class="spinner"></div>
+        <span>Nyxa is analyzing network data...</span>
+      </div>
+      
+      <div id="resTable" class="table-scroll" style="display:none;"></div>
+    </div>
+
+    <div class="bottom-search-area">
+      <div class="search-bar">
+        <i class="fa-solid fa-sparkles spark-icon"></i>
+        <input type="text" id="qIn" placeholder="Ask Nyxa anything about partner performance...">
+        <button class="action-btn run-btn" onclick="doSearch()"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    var currentResults = [];
+    var inactivityTimer;
+
+    document.getElementById('qIn').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') { doSearch(); }
+    });
+
+    window.onload = function() {
+      document.getElementById('user-greeting').innerText = "Hey Partner,";
+      resetInactivityTimer();
+    };
+
+    function resetInactivityTimer() {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(resetToLandingPage, 60000); 
+    }
+
+    window.addEventListener('mousemove', resetInactivityTimer);
+    window.addEventListener('keydown', resetInactivityTimer);
+    window.addEventListener('click', resetInactivityTimer);
+    window.addEventListener('scroll', resetInactivityTimer);
+    window.addEventListener('touchstart', resetInactivityTimer);
+
+    function resetToLandingPage() {
+      if (document.getElementById('search-view').style.display === 'flex') {
+        document.getElementById('search-view').style.opacity = '0';
+        setTimeout(() => {
+          document.getElementById('search-view').style.display = 'none';
+          document.getElementById('qIn').value = '';
+          document.getElementById('chat-content').classList.remove('has-results');
+          document.getElementById('resTable').style.display = 'none';
+          document.getElementById('resTable').innerHTML = '';
+          document.getElementById('gemini-greeting').style.display = 'block';
+          document.getElementById('landing').style.display = 'flex';
+          setTimeout(() => { document.getElementById('landing').style.opacity = '1'; }, 50);
+        }, 600);
+      }
+    }
+
+    function activateSearch() {
+      document.getElementById('landing').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('landing').style.display = 'none';
+        document.getElementById('search-view').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('search-view').style.opacity = '1';
+          document.getElementById('qIn').focus();
+        }, 50);
+      }, 600);
+    }
+
+    function doSearch() {
+      let rawQ = document.getElementById('qIn').value.trim();
+      if(!rawQ) return;
+
+      document.getElementById('gemini-greeting').style.display = 'none'; 
+      document.getElementById('chat-content').classList.add('has-results'); 
+      document.getElementById('resTable').style.display = 'none'; 
+      document.getElementById('loading').style.display = 'flex'; 
+
+      setTimeout(function() {
+        document.getElementById('loading').style.display = 'none'; 
+        
+        let mockData = [
+          ["Branch Name", "Cancellation Reason", "Total Cancellations", "Calculated Rate %"],
+          ["Downtown Branch", "Customer Unreachable", "42", "12.5%"],
+          ["Marina Outlet", "Late Delivery", "28", "8.1%"],
+          ["JLT Hub", "Driver Assigned Late", "15", "4.3%"],
+          ["DIFC Branch", "Out of Stock", "9", "2.0%"]
+        ];
+
+        currentResults = mockData;
+        document.getElementById('resTable').style.display = 'block';
+        
+        let headers = mockData[0];
+        let html = '<table><thead><tr>';
+        headers.forEach(h => html += `<th>${h}</th>`);
+        html += '</tr></thead><tbody>';
+        
+        mockData.slice(1).forEach(row => {
+          html += '<tr>';
+          row.forEach((cell, i) => {
+            let displayVal = cell;
+            if (headers[i].toLowerCase().includes("time")) displayVal = cell + " sec";
+            html += `<td>${displayVal}</td>`;
+          });
+          html += '</tr>';
+        });
+        document.getElementById('resTable').innerHTML = html + '</tbody></table>';
+
+      }, 1500); 
+    }
+
+    function doExport() {
+      if (currentResults.length < 2) return alert("Please run a search first!");
+      alert("CSV Export is disabled in this UI prototype. In the live production app, this triggers a Google Sheets download.");
+    }
+  </script>
+</body>
+</html>
